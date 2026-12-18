@@ -1,0 +1,26 @@
+# Quick analysis: the main results in the shortest time.
+#
+# Applied from Settings -> How much to analyse -> Quick. Only the options
+# listed here are changed; everything else stays as it is.
+#
+# Compared with the standard analysis it leaves out the method checks and the
+# extras, and on a long series of impedance spectra it fits every fourth
+# spectrum. The Faradaic efficiency, the carbon balance, the voltages and the
+# main impedance figures are made as usual.
+figures:
+  FIGURE_SET: main            # the main figures only
+  WORKBOOKS: false            # no Excel workbooks
+  SI_FIGURES: false           # no supplementary DRT checks (906, 952, 953)
+drt_ecm:
+  EIS_DRT_LAMBDA_SCAN: false          # no scan of the regularisation parameter
+  EIS_DRT_LAMBDA_PER_LOOP_FIG: false
+pydrt:
+  EIS_DRT_PYDRT_KK_LOOPS: representative    # Kramers-Kronig scores for the first, middle and last spectrum
+  EIS_DRT_PYDRT_COMPARE_LOOPS: 'off'
+geis_ramp:
+  HOLD_DRT_SELECT: 4          # a long hold: every 4th spectrum
+three_electrode:
+  THREE_ELECTRODE_SPECTRUM_FIGURES: representative
+animation:
+  OSC_ANIMATION: false
+  EIS_ANIMATION: false

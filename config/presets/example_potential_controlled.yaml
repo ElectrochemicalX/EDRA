@@ -1,0 +1,13 @@
+# Settings for the potential-controlled example, "Example Data/Potential controlled"
+# (a half cell held at four potentials). Load it on the Settings page (Preset), or run
+#     python run_analysis.py config/presets/example_potential_controlled.yaml
+# A half cell needs three values that the files do not hold: the area of the
+# electrode, the pH of the electrolyte (for the RHE scale) and the reference electrode.
+files:
+  EXPERIMENT_FOLDER: Example Data/Potential controlled
+experiment:
+  CELL: half
+halfcell:
+  HALFCELL_AREA_CM2: 4.0
+  HALFCELL_PH: 8.4
+  HALFCELL_REF_ELECTRODE: Ag/AgCl_3M

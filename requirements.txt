@@ -1,0 +1,21 @@
+# Versions this app was tested with. Python 3.12, 3.13 or 3.14 is required:
+# these are the versions every package below has a ready-made Windows build for.
+# Install with:  pip install -r requirements.txt
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+openpyxl==3.1.5
+pillow==13.0.0
+PyYAML==6.0.3
+streamlit==1.67.0
+plotly==6.5.2
+reportlab==4.4.4
+# DRT engine (Ciucci group) and its solver / helpers
+pyDRTtools==0.2
+cvxopt==1.3.3
+scikit-learn==1.9.1
+# ffmpeg for the optional DRT animation (.mp4)
+imageio-ffmpeg==0.8.1
+# tests
+pytest==9.2.0

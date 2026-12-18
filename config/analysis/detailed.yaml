@@ -1,0 +1,37 @@
+# Detailed analysis: everything, for the final look at an experiment.
+#
+# Applied from Settings -> How much to analyse -> Detailed. Only the options
+# listed here are changed; everything else stays as it is.
+#
+# On top of the standard analysis it draws every figure (the extras too: among
+# them one figure for every single spectrum, 651_EIS_DRT_loopNN, with its
+# circuit fit, its DRT and the residual of the fit, and the whole series in
+# windows of time, 752_hold_evolution_...), computes the peak deconvolution of
+# the DRT for the first, middle and last spectrum, compares the two DRT codes
+# on them, and makes both videos.
+#
+# Two things are off at every depth, this one included, and are switched on one
+# by one under Settings when they are wanted: the credible bands of the DRT
+# (sampled, a minute or two per spectrum) and the scan of the regularisation
+# parameter (901_EIS_DRT_lambda_scan). They are named here so that choosing a
+# depth switches them off again.
+figures:
+  FIGURE_SET: all
+  WORKBOOKS: true
+  SI_FIGURES: true
+drt_ecm:
+  EIS_DRT_LAMBDA_SCAN: false
+  EIS_DRT_LAMBDA_PER_LOOP_FIG: true
+pydrt:
+  EIS_DRT_PYDRT_KK_LOOPS: all
+  EIS_DRT_PYDRT_COMPARE_LOOPS: representative
+  EIS_DRT_PYDRT_CREDIBLE_LOOPS: 'off'
+  EIS_DRT_PYDRT_CREDIBLE_HOLD_LOOPS: 'off'
+  EIS_DRT_PYDRT_PEAK_LOOPS: representative
+geis_ramp:
+  HOLD_DRT_SELECT: all
+three_electrode:
+  THREE_ELECTRODE_SPECTRUM_FIGURES: all
+animation:
+  OSC_ANIMATION: true
+  EIS_ANIMATION: true

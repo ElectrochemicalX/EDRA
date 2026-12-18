@@ -1,0 +1,32 @@
+==============================================================================
+  DRT PEAK SHIFT: before / at / after the peak of each oscillation cycle
+==============================================================================
+  Change at the peak against the mean of the spectra before and after it.
+  Frequency = the centroid of gamma over ln(tau) in each window, not the
+  position of the maximum: DRT peaks are broad and the maximum jumps between
+  adjacent spectra.
+
+RESISTANCE  (ohm cm2)
+                   cycle 1    cycle 2    cycle 3    cycle 4       mean
+       0.1-2 Hz    +0.0729    +0.5893    +0.3885    +0.5174    +0.3920   (peaks not counted: +0.0676)
+        2-20 Hz    +0.4064    +0.3841    +0.1431    -0.1193    +0.2036   (peaks not counted: -0.0181)
+      20-250 Hz    -0.1877    -0.2538    -0.0929    -0.1137    -0.1620   (peaks not counted: -0.0220)
+       >=250 Hz    -0.1566    -0.1822    -0.0582    -0.0523    -0.1123   (peaks not counted: -0.0089)
+          R_inf    -0.1570    -0.1874    -0.0892    -0.1015    -0.1338   (peaks not counted: -0.0004)
+          total    -0.0220    +0.3501    +0.2914    +0.1306    +0.1875   (peaks not counted: +0.0183)
+
+RESISTANCE  (% of its value before and after)
+                   cycle 1    cycle 2    cycle 3    cycle 4       mean
+       0.1-2 Hz        +13        +94        +43        +55        +51   (peaks not counted: +12)
+        2-20 Hz        +52        +43        +13        -10        +24   (peaks not counted: -2)
+      20-250 Hz        -18        -26        -12        -14        -17   (peaks not counted: -2)
+       >=250 Hz        -34        -48        -24        -22        -32   (peaks not counted: -3)
+
+CENTRE FREQUENCY  (%)
+                   cycle 1    cycle 2    cycle 3    cycle 4       mean
+       0.1-2 Hz        +29         -1        +19        +26        +18   (peaks not counted: -21)
+        2-20 Hz         -1         -8         -9         +9         -2   (peaks not counted: +2)
+      20-250 Hz        -28        -23        -10         -9        -18   (peaks not counted: +2)
+       >=250 Hz         -7        -13         +1         -2         -5   (peaks not counted: +2)
+
+==============================================================================

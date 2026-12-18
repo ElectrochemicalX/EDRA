@@ -1,0 +1,16 @@
+# About this copy of the app (these are not analysis settings and are not
+# stored with a run).
+#
+# The page of the app on GitHub (https://github.com/<owner>/<name>).
+# "Report a problem" (in the sidebar of the app) saves a small report file and
+# opens a new issue on that page with the description filled in; the About
+# page links to it. A group that keeps its own copy on GitHub names that one.
+repository: https://github.com/ElectrochemicalX/EDRA
+
+# For a group that looks after its own copy: an address reports can be emailed
+# to. "Report a problem" then also offers an email addressed to it. Leave it
+# empty to use the GitHub page only.
+support_email:
+
+# Shown with the address, e.g.  support_name: Jane Smith
+support_name:

@@ -1,0 +1,59 @@
+CARBON BALANCE OF THE CATHODE GAS
+==============================================================================
+Conventions
+  inlet : MFC sccm referenced to 23 °C, 1 atm (24.30 L/mol)
+  outlet: flow-meter reading / 24.2 L/mol, measured dry
+  GC    : mole fractions on the dry basis
+
+GC points: 645 in the electrolysis, 608 used (inlet, outlet CO₂ and current present, no FE flag)
+
+Medians over the points used
+  mole-fraction closure      90.6 %   (10-90 %: 89.9-91.0; expected 100 ± 5)
+  CO₂ lost                   3.70 µmol/s  (GC estimate)   2.63 µmol/s (flow estimate)
+  CO₂ lost per electron      0.71          (GC estimate)   0.51        (flow estimate)
+      0.5 = carbonate, 1.0 = bicarbonate.  GC: between carbonate (0.5) and bicarbonate (1.0).
+      flow: carbonate (CO₃²⁻) carries the charge.
+  single-pass conversion     16.1 %   (carbon in gas products / CO₂ fed)
+  CO₂ consumed               42.2 %   ((fed - out) / fed)
+  carbon efficiency          37.8 %   (products / (products + lost))
+  feed ratio                 5.42     (CO₂ fed / (I/2F))
+
+  Feed check: on 9 injection(s) before the electrolysis, with no products in the gas,
+  the GC reads 90.6 % CO₂ (87.6-90.9). A pure CO₂ feed should read about 100 %.
+  For the feed to read 100 %, GC_SLOPE_CO2 would be 5,410,404 (it is 5,970,240).
+  -> The gap is there without any current, so it is not made by the cell. Either the GC
+     under-reads (then the flow estimate is the one to trust) or the gas really holds
+     that much air/N₂ (then the GC estimate is). To tell which, run the calibration
+     standard through the same sampling path: if CO and H₂ also read low by this
+     factor, the whole sample is diluted or at a lower loop pressure than at
+     calibration, and every FE is low by the same factor; if they read right, only
+     the CO₂ calibration is off (often: calibrated at low CO₂, used near 100 %)
+     and the FE values are not affected.
+
+  ! The GC fractions sum to 90.6 %, not 100 %: 9.4 % of the dry outlet gas is not seen by the GC.
+    Until that is explained, read the two estimates as a range. Usual causes: a GC
+    calibration slope (CO₂ is the largest term), air or N₂ in the line, a pressure
+    difference between calibration and sampling, or an outlet flow reading that is
+    not on the same (dry) basis as the GC.
+    Total FE of these points: 95.1 %. If every GC fraction were low by the
+    same factor, every FE would be too, and the total would be 104.9 %.
+    That is above 100 %, which a common factor cannot give: more likely the CO₂
+    reading alone is low, and the FE values are not affected.
+
+Per current density (medians)
+   j/mA cm⁻²    n  closure/%  CO₂/e⁻ GC  CO₂/e⁻ flow  conv/%  C eff/%   feed
+         100  608       90.6       0.71         0.51    16.1     37.8   5.42
+
+ANOLYTE
+------------------------------------------------------------------------------
+  0.05 M KHCO3, 200 mL = 10.0 mmol
+  CO₂ lost from the cathode gas between 0.8 and 74.4 h: 981.3 mmol (GC estimate), 658.7 mmol (flow estimate)
+  = 98.13 (GC) / 65.87 (flow) times the HCO₃⁻ in the anolyte
+  expected anode gas: CO₂ : O₂ = 2.8 : 1 (2 : 1 for carbonate, 4 : 1 for bicarbonate)
+  predicted: bicarbonate anolyte absorbs nothing: the CO₂ that crosses is released at the anode
+  pH to expect: about 8.3 for the fresh solution, about 6.5 once it is saturated with the CO₂ that crosses
+    -> the measured pH matches a CO₂-saturated anolyte: CO₂ does reach the anode
+  measured pH: 6.67 at 67.0 h -> 6.68 at 69.5 h (17 readings)
+    (logged only from 67.0 h: the change before that is not seen)
+  measured conductivity (µS/cm): 5244 at 67.0 h -> 5259 at 69.5 h (17 readings)
+    (logged only from 67.0 h: the change before that is not seen)

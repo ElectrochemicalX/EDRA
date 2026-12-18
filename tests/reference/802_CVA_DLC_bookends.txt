@@ -1,0 +1,17 @@
+DOUBLE-LAYER CAPACITANCE FROM THE CYCLIC VOLTAMMOGRAMS
+==============================================================
+I_cap = |I_a - I_c| / 2 against scan rate; capacitance = slope / area.
+Current read at: middle of each CV set's own potential window,
+by a straight line through the samples within ±5 mV.
+initial = the last CV set before the cell was put under load; final = the last CV set.
+
+ initial: DLC = 1.5770 mF/cm^2 at E = -0.223 V (window 200 mV)
+   final: DLC = 7.1816 mF/cm^2 at E = -0.193 V (window 200 mV)
+
+   change: +5.6045 mF/cm^2 (+355.4 %)
+
+Every CV set:
+ set step  rep      t/h      E/V       DLC      ±SE      R2      b/mA      DLC0   n
+   1    2    1    -0.46   -0.223    1.6121   0.0304  0.9979   +0.1603    1.7068   8
+   2    2    2    -0.38   -0.223    1.5770   0.0294  0.9979   +0.1515    1.6665   8
+   3   10    1    74.51   -0.193    7.1816   0.4260  0.9793   +2.1939    8.4776   8

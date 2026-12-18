@@ -1,0 +1,27 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 50
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+# text of the whole app, in pixels (Streamlit's own default is 16)
+baseFontSize = 17
+# The colours of the logo: its navy for the text, and its teal (#019C83) a little
+# deeper for buttons, links and highlights, so that white text on it reads well.
+primaryColor = "#017D69"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F5"
+textColor = "#062E3A"
+linkColor = "#017D69"
+borderColor = "#D6E0E1"
+baseRadius = "0.5rem"
+showWidgetBorder = true
+chartCategoricalColors = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#222222"]
+
+[theme.sidebar]
+backgroundColor = "#F1F5F5"

@@ -1,0 +1,1341 @@
+# =====================================================================
+#  ANALYSIS SETTINGS
+#
+#  Every adjustable option lives in this one file. The app shows the
+#  same options as form fields; you can also edit this file directly
+#  (keep the indentation). Save a copy under config/presets/ to reuse
+#  a set of choices for another experiment.
+#
+#  Migrated from engine/settings.py; values are unchanged.
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+# 1. Data files
+# ---------------------------------------------------------------------
+files:
+
+  # The FOLDER for one experiment. The ADM, MFC, conductivity, pH, GC and
+  # EC-Lab (.mpt) files inside it are found automatically. A relative path
+  # is read from the project folder. Windows paths can be pasted as they are.
+  EXPERIMENT_FOLDER: Example Data/Current controlled
+
+  # Leave the file options below as null to let the program find each file
+  # automatically (recommended). Only fill one in if auto-find picks the
+  # wrong file. A file name alone is the file of that name in the experiment
+  # folder, e.g.  ADM_FILE: ADM 2.xlsx ; a file elsewhere needs its full path,
+  # e.g.  ADM_FILE: C:\Data\260707-B-2-R0\ADM Flow.xlsx . In the app: Data
+  # page, Files, "Choose the files yourself".
+  ADM_FILE: null
+
+  MFC_FILE: null
+
+  COND_FILE: null
+
+  PH_FILE: null
+
+  # A parsed GC table (GC_Import_parsed.csv). If null and the experiment
+  # folder has a GC sub-folder of Shimadzu .txt exports, they are parsed
+  # automatically at the start of every run.
+  GC_FILE: null
+
+  # Folder holding the .mpt files; null = look in "<experiment folder>/EC".
+  EC_FOLDER: null
+
+  # Exact list of EC-Lab .mpt files to use. Filled in by the app for each run
+  # (including files taken out of zip archives); leave null otherwise.
+  MPT_FILES: null
+
+  # Which software wrote the potentiostat data:
+  #   auto   EC-Lab .mpt files if the experiment has any, otherwise the text
+  #          files of a Metrohm NOVA procedure
+  #   eclab  EC-Lab .mpt files only
+  #   nova   NOVA text files only
+  POTENTIOSTAT: auto
+
+  # Folder holding the text files NOVA exported (one per command); null = look
+  # in "<experiment folder>/Electrochemical", then /Nova and /EC. What NOVA
+  # does not record (start time, sweep settings) is entered on the Data page
+  # and kept as nova.yaml in the experiment folder.
+  NOVA_FOLDER: null
+
+# ---------------------------------------------------------------------
+# 2. Experiment setup
+# ---------------------------------------------------------------------
+experiment:
+
+  # geometric electrode area, square centimetres
+  ELECTRODE_AREA_CM2: 5.0
+
+  # operating temperature, degrees Celsius
+  TEMPERATURE_C: 23
+
+  # Which cathode catalyst was used this run:
+  #     "Ag"  -> FE balance is CO + H2 (default)
+  #     "Cu"  -> FE balance also includes CH4 and C2H4, using the slopes below
+  CATALYST: Ag
+
+  # Scan rates of the cyclic voltammograms, in mV/s, for files that do not
+  # record them (data converted from NOVA): the rates in the order they were
+  # run. EC-Lab files record the scan rate of every sequence and those are
+  # used, so this list is then not read. All recorded rates are fitted; to fit
+  # only some of them, name them in DLC_SCAN_RATES (section 5).
+  SCAN_RATES: [30, 40, 50, 100, 300, 500]
+
+  # What the cell is. Every experiment goes through the same analysis: the
+  # procedure is read from the potentiostat files (it is shown on the Data
+  # page), and each hold, impedance spectrum, CV and sweep it contains is
+  # worked out in the same way. The cell type only says what the recorded
+  # potential means:
+  #     "full"   a cell voltage between the two electrodes
+  #     "half"   the potential of one electrode against a reference electrode:
+  #              it is converted to the chosen scale and corrected for iR
+  #              (section 15), and the Tafel analysis is added
+  #     "auto"   (the default) half when the load is set by potential only,
+  #              or the files hold only linear sweeps; otherwise full
+  CELL: auto
+
+  # Which parts of the analysis a run makes. "all" = everything the data
+  # allow (the default). A list makes a CUSTOM RUN of only those parts, e.g.
+  #     ANALYSE: [fe, voltage]        FE and voltage of a hold, no impedance fits
+  #     ANALYSE: [cv]                 only the CVs / double-layer capacitance
+  # A part that is left out is not calculated at all, so leaving out "drt"
+  # saves the time of its fits. The parts:
+  #     fe         Faradaic efficiency and gas (GC, outlet flow)
+  #     carbon     carbon balance and CO2 crossover
+  #     voltage    voltage and current of the holds and sweeps
+  #     ocv        open-circuit steps (OCP)
+  #     cv         CVs and double-layer capacitance
+  #     impedance  Nyquist, resistances, circuit fit, Kramers-Kronig
+  #     drt        DRT, multi-arc circuit and the oscillation analysis
+  #     anolyte    pH, conductivity and gas-flow logs
+  # The Run page has tick boxes for this.
+  ANALYSE: all
+
+# ---------------------------------------------------------------------
+# 3. GC calibration and Faradaic efficiency
+# ---------------------------------------------------------------------
+gc_fe:
+
+  # Which GC calibration a run uses.
+  #   manual   the slopes typed below (GC_SLOPE_...)
+  #   auto     the calibration set in force on the day of the experiment: the
+  #            newest set measured on or before the first GC injection
+  #   <id>     one calibration set, by the name of its file in
+  #            config/calibrations/ without ".yaml", e.g. 2026-07-01_cylinder_A
+  # Calibration sets are made on the GC calibration page (type the numbers, or
+  # work them out from calibration-gas injections). A set replaces the slopes
+  # of the gases it holds; a gas it does not hold keeps the slope typed below.
+  # Each run's settings_used.yaml records the slopes that were actually used.
+  GC_CALIBRATION: manual
+
+  # Filled in by the app for each run: where the slopes came from.
+  GC_CALIBRATION_USED: null
+
+  # GC calibration (area-to-concentration slopes from your calibration).
+  GC_SLOPE_CO: 5398321.0
+
+  GC_SLOPE_H2: 43596.0
+
+  # Hydrocarbon channels — only read when CATALYST = "Cu" above.
+  GC_SLOPE_CH4: 6618516
+
+  GC_SLOPE_C2H4: 10513343.0
+
+  # CO2 crossover diagnostics (figures 251, 252 and 253): outlet CO2 is quantified
+  # from the GC's CO2 area column with this calibration slope (same form as the
+  # CO/H2 slopes). The figures compare the CO2 trend against a reference period
+  # with no significant unaccounted FE, alongside conductivity/pH on the
+  # experiment clock (a late-starting meter is marked, not re-zeroed).
+  GC_SLOPE_CO2: 5970240.0
+
+  # Reference ("baseline") period with good FE closure:
+  #   None       -> auto: the longest consecutive run of GC points with
+  #                 |FE_unaccounted| <= CO2_FE_UNACC_OK_PCT
+  #   (2.0, 5.5) -> manual window in hours from CP start
+  CO2_BASELINE_WINDOW_H: null
+
+  CO2_FE_UNACC_OK_PCT: 10.0
+
+  # True  = the slopes give concentration in PERCENT (divide by 100 inside).
+  # False = the slopes already give a mole fraction directly.
+  GC_SLOPE_IS_PERCENT: true
+
+  # One outlet-flow value for the whole run (in the units the outlet flow meter
+  # shows, mL/min), used ONLY when the experiment has no outlet-flow (ADM) file,
+  # for example because the file was not saved. Every GC point then gets this
+  # flow, so the FE assumes that the outlet flow did not change during the run
+  # (it does change when CO2 is consumed or crosses over), and the carbon
+  # balance from the flow means nothing. Blank = not used. A file, when there
+  # is one, always wins.
+  OUTLET_FLOW_SINGLE_SCCM: null
+
+  # ---- Gas-flow conventions (used by the FE and by the carbon balance) ----
+  # Litres of gas per mole AT THE OUTLET FLOW METER. The FE and the carbon
+  # balance divide the meter reading (mL/min) by this to get mol/s, so every FE
+  # scales with it. At 1 atm: 24.06 at 20 °C, 24.2 at 22 °C, 24.30 at 23 °C,
+  # 24.47 at 25 °C. (24.2 is the value the scripts have always used.)
+  MOLAR_VOLUME_L_MOL: 24.2
+
+  # Is the gas at the outlet flow meter dry or wet?
+  #   dry = a drying column (e.g. Drierite) or water trap sits before the meter
+  #   wet = the gas still holds water vapour there, while the GC measures dry
+  #         gas: the dry flow is then the reading x (1 - water fraction), with
+  #         the gas saturated at OUTLET_WATER_TEMP_C (2.8 % at 23 °C).
+  OUTLET_FLOW_BASIS: dry
+
+  OUTLET_WATER_TEMP_C: 23.0
+
+  # Reference temperature of the inlet mass-flow controller's "sccm" (at
+  # 1 atm). Makers differ: 0, 20, 21.1 (70 °F) or 25 °C are all common, and the
+  # CO2 fed changes by 8 % between 0 and 23 °C. See the MFC's manual or
+  # calibration sheet.
+  MFC_REF_TEMP_C: 23.0
+
+  # Multiply the MFC reading by this when the MFC is NOT calibrated for CO2
+  # (its gas correction factor). 1.0 = calibrated for CO2.
+  MFC_GAS_FACTOR: 1.0
+
+  # ---- GC transit delay ----
+  # Minutes the gas takes from the cell to the GC sample loop. The gas analysed
+  # at an injection left the cell this long before, so the current, the
+  # "settling after a step" flag and the pairing of FE with impedance (DRT,
+  # oscillation analysis) are taken that much earlier. Estimate it as
+  # (volume of tubing, trap and drying column in mL) / (outlet flow in mL/min).
+  # 0 = the analysis as before.
+  GC_DELAY_MIN: 0.0
+
+  # ---- Uncertainty of each FE (columns u_FE_*, error bars) ----
+  # Always included: the standard error of the median outlet flow in its window
+  # and the scatter of the current before the injection. These three add what
+  # the data cannot show;
+  # each is a RELATIVE STANDARD uncertainty in percent, 0 = not included.
+  #   outlet flow meter: its accuracy (data sheet), e.g. 2
+  U_FLOW_METER_PCT: 0.0
+
+  #   GC calibration slope of each gas, e.g. the relative standard deviation of
+  #   repeated injections of the calibration gas (the Calibration page gives it)
+  U_GC_CALIBRATION_PCT: 0.0
+
+  #   current measurement of the potentiostat, e.g. 0.1
+  U_CURRENT_PCT: 0.0
+
+  # GC injections excluded from the FE by hand, each with its reason. The app
+  # fills this in from the experiment's own list (Results > Summary); in a
+  # settings file write e.g.
+  #   QC_EXCLUDE_POINTS:
+  #   - {time: "2026-07-07 14:32:10", reason: "GC valve stuck"}
+  QC_EXCLUDE_POINTS: []
+
+  # GC injections that count in the averages (use: true) or are left out of
+  # them (use: false) by your own choice, whatever their quality flags say.
+  # The FE of such a point stays in the tables and figures either way. The app
+  # fills this in from the experiment's own list (Results > Summary > Which
+  # points count in the averages); in a settings file write e.g.
+  #   QC_AVERAGE_POINTS:
+  #   - {time: "2026-07-07 14:32:10", use: true, reason: "flow was steady"}
+  QC_AVERAGE_POINTS: []
+
+  # Liquid products of the run (NMR, HPLC): the GC does not see them. The app
+  # fills this in from the experiment's own list (Data > Liquid products); in a
+  # settings file give ONE of FE, amount, or concentration and volume, e.g.
+  #   LIQUID_PRODUCTS:
+  #   - {product: ethanol, fe_pct: 12.0}
+  #   - {product: acetate, amount_umol: 35.0}
+  #   - {product: formate, conc_mM: 1.2, volume_mL: 25}
+  # From an amount, FE = n F N / Q with the charge of the whole electrolysis.
+  LIQUID_PRODUCTS: []
+
+  # ---- Carbon balance (201_carbon_balance.*) ----
+  # The GC mole fractions (CO2 + CO + H2, + CH4 + C2H4 for Cu) should sum to
+  # 100 % of the dry outlet gas. Points outside 100 ± this many percent get the
+  # flag closure_low / closure_high in the carbon-balance table, and the run is
+  # reported as "closure off" when its median is outside.
+  QC_CLOSURE_TOL_PCT: 5.0
+
+  # Anolyte, to compare the CO2 lost at the cathode with what it can absorb:
+  #   KHCO3  already bicarbonate: absorbs nothing, the CO2 that crosses the
+  #          membrane is released at the anode
+  #   KOH    absorbs CO2 until it is all carbonate, then all bicarbonate
+  #   none   skip this check
+  # For a half-cell, describe the electrolyte reservoir the CO2 dissolves into.
+  ANOLYTE_TYPE: KHCO3
+
+  # mol/L
+  ANOLYTE_CONC_M: 0.05
+
+  # total volume in the reservoir and tubing, mL
+  ANOLYTE_VOLUME_ML: 200.0
+
+  # Each GC point's current is normally read from the CP/GEIS current nearest
+  # its injection time, within a [-15, +5] min window. If nothing falls in that
+  # window (e.g. the technique tripped or ended early on a fault, but GC/ADM
+  # logging carried on regardless), the single closest EC sample is reused only
+  # if it's within this many minutes -- otherwise the point has no real current
+  # data and its FE is left blank rather than computed from a stale, possibly
+  # hours-old current reading. Raise this only if you have long legitimate gaps
+  # between CP samples (e.g. a long bookend PEIS) that you still want covered.
+  FE_MAX_CURRENT_GAP_MIN: 20.0
+
+  # how far back the baseline window opens
+  ADM_BASELINE_START_MIN: 7
+
+  # how close to the sample it closes
+  ADM_BASELINE_END_MIN: 4
+
+  # How the outlet-flow readings in that window are screened before their
+  # median is used as the flow for the FE calculation:
+  #   "median" -> keep readings within ADM_FILTER_HALF_WIDTH_SCCM of the
+  #               window's own median (removes spikes; follows the flow)
+  #   "fixed"  -> keep readings between ADM_FILTER_LOW and ADM_FILTER_HIGH
+  # If no reading passes, the median of all readings in the window is used.
+  ADM_FILTER_MODE: median
+
+  # Half-width of the accepted band in "median" mode (sccm).
+  ADM_FILTER_HALF_WIDTH_SCCM: 10.0
+
+  # Accepted band in "fixed" mode (sccm). Not used in "median" mode.
+  # (Until 2026-11 these were 33 and 25, which let no reading through, so the
+  # median of every reading in the window was used.)
+  ADM_FILTER_LOW: 10
+
+  ADM_FILTER_HIGH: 30
+
+  # ---- quality flags on each GC point (column qc_flags of 101_FE_calculation) ----
+  # Flag a point when the outlet flow used is below this (sccm): the flow
+  # meter was disconnected, bypassed or the line was blocked.
+  QC_MIN_FLOW_SCCM: 5.0
+
+  # Flag a point when the total FE is above this (%).
+  QC_MAX_FE_TOTAL: 105.0
+
+  # Flag a point taken less than this many minutes after a current step: the
+  # gas composition is still changing.
+  QC_SETTLE_MIN: 15.0
+
+  # A "current step" is a jump in |I| between consecutive samples larger than
+  # this fraction (0.2 = 20 %).
+  QC_STEP_REL: 0.2
+
+  # Flag a point whose current sample is more than this many minutes away.
+  QC_MAX_I_AGE_MIN: 5.0
+
+  # Flags to EXCLUDE from FE (their FE becomes blank in tables, figures and
+  # averages). [] = flag only. Choose from: low_flow, fe_over_max, settling,
+  # stale_current, no_flow, no_current.  Example: [low_flow, fe_over_max]
+  QC_EXCLUDE: []
+
+  # The FE is averaged per level: all holds at one set point together (the way
+  # up and the way down of a ramp are one level). The set point is the one
+  # programmed in the method. Where the files do not say it (data converted
+  # from NOVA), holds count as one level when their measured current density
+  # rounds to the same multiple of this value (mA/cm^2). The workbook and the
+  # carbon balance group their rows by it as well.
+  FE_CURRENT_BIN_MA_CM2: 10.0
+
+# ---------------------------------------------------------------------
+# 4. Figures and output
+# ---------------------------------------------------------------------
+figures:
+
+  # Fine control over single figures (most people leave these as they are;
+  # which PARTS of the analysis are made is chosen with ANALYSE in section 2,
+  # and main figures or all of them with FIGURE_SET below):
+  #   ONLY_FIGURES  – if names are listed here, only these figures are saved.
+  #                   Example: ONLY_FIGURES: ["101_FE_vs_time", "402_polarization_curve"]
+  #   SKIP_FIGURES  – names to always leave out.
+  # A name is the file name of the figure without its ending, as in the
+  # figures folder of a run.
+  ONLY_FIGURES: null
+
+  SKIP_FIGURES: []
+
+  # Many plots have time running along the bottom. Use this to show only
+  # part of that timeline (in MINUTES from the start of each such plot).
+  #
+  #     None          -> show the whole experiment (default)
+  #     (0, 120)      -> show only the first 120 minutes
+  #     (60, 240)     -> show from minute 60 to minute 240
+  #
+  # This only affects time-based plots; CV, Nyquist, bar and table figures
+  # are never cropped.
+  TIME_WINDOW_MINUTES: null
+
+  # figures are written into this folder
+  OUTPUT_FOLDER: figures
+
+  # Write the Excel workbooks after every full-cell run (folder workbooks/):
+  # an index, FE and gas balance with live formulas, EIS/ECM, DRT with live
+  # band resistances, and the start/end characterisation. Adds about a minute.
+  WORKBOOKS: true
+
+  # Which figures are drawn.
+  #     main -> each piece of information once: the figures a reader needs
+  #     all  -> also the "extra" figures: the same numbers drawn another way
+  #             (one curve of a figure that already has all of them, the same
+  #             spectra as a Bode plot), specialist checks, and one picture
+  #             per spectrum of a long hold (several hundred files)
+  # engine/figure_guide.py lists every figure with what it shows and whether
+  # it is a main figure or an extra. The plotted DATA of an extra are written
+  # to figure_data in both cases, so a script that reads them keeps working.
+  FIGURE_SET: main
+
+  # Choose the file type:
+  #     "png"   -> normal image, good for slides / quick viewing
+  #     "pdf"   -> vector file for manuscripts (sharp at any size)
+  #     "both"  -> save a PNG and a PDF of every figure
+  IMAGE_FORMAT: png
+
+  # picture sharpness for PNGs (200 is fine; 600 = print)
+  IMAGE_DPI: 200
+
+  # Use the journal-ready look (colour-blind-safe palette, serif/clean
+  # styling). True is recommended for papers; False keeps the original look.
+  PUBLICATION_STYLE: true
+
+  # Remove the on-figure titles (manuscripts usually carry captions instead
+  # of titles). Leave False unless you are exporting final paper figures.
+  STRIP_TITLES: false
+
+  # Figures whose name starts with one of these are not saved, whichever part
+  # of the analysis draws them: one place to leave a family of figures out.
+  # Prefixes, not exact names, so "651_EIS_DRT" covers 651_EIS_DRT_loop01,
+  # loop02, ... [] (the default) leaves nothing out.
+  SKIP_FIGURE_PREFIXES: []
+
+  # Supplementary METHODS figures, written alongside the results:
+  #   952_lambda_sensitivity  DRT across two decades of regularisation -- answers
+  #                           "are your peaks a regularisation artefact"
+  #   906_stationarity        potential noise and drift per hold, i.e. the
+  #                           evidence that the cell is quasi-stationary across a
+  #                           2 min sweep
+  #   953_why_DRT             band variation vs total variation -- the
+  #                           quantitative case that a lumped resistance would
+  #                           have reported a null result
+  SI_FIGURES: true
+
+  # ---- FIXED frequency bands (takes precedence over OSC_BANDS and auto) ----
+  # Auto-detected bands are cut at the minima of THIS run's mean DRT, so their
+  # edges move between runs and between frames of an animation. That makes the
+  # comparison the animation invites -- "this band grew" -- ambiguous, because
+  # the band itself also moved. Fixed bands give up a little per-run optimality
+  # to make frames and runs directly comparable.
+  #
+  # Edges are in Hz. f_max_hz = None means "up to the top of the measured
+  # window"; it is resolved against the actual grid, not left open. Bands are
+  # clipped to the measured window, and any band lying wholly outside it is
+  # dropped with a warning rather than integrating to NaN and rendering as a
+  # permanently empty bar.
+  #
+  # Set to None to go back to auto-detected bands.
+  # The manuscript palette, shared with the plotting package. The two sides each
+  # need their own copy (the processing run must not import the plotting
+  # settings), so these are kept identical BY VALUE and the band definitions
+  # below index into this dict rather than repeating hex codes -- which is what
+  # stops a band being one colour in the animation and another in the figure.
+  #
+  # If you change a colour here, change it in plot_settings.PUBLICATION_COLORS
+  # too. The keys are deliberately the same so the two can be diffed.
+  PUBLICATION_COLORS:
+    fe_co: '#a61c3c'
+    fe_h2: '#8e44ad'
+    voltage: '#222222'
+    ohmic: '#222222'
+    eis_data: '#7F7F7F'
+    eis_fit: '#007C91'
+    drt_rmsd: '#D55E00'
+    drt_lambda: '#009E73'
+    voltage_drift: '#C2401C'
+    p1: '#c5b085'
+    p2: '#8b6914'
+    p3: '#7fb2b2'
+    p4: '#006d68'
+    arc1: '#3CA53C'
+    arc2: '#E8863A'
+    arc3: '#4FB3D9'
+    arc4: '#E8626B'
+    arc5: '#9B7BC6'
+
+  # ---- (7) figure-data capture -------------------------------------------
+  # Write the plotted coordinates of EVERY figure this run saves, as CSV, into
+  # <output>/figure_data/. One CSV per figure plus 00_figure_index.csv listing
+  # axis labels, scales, limits and legend entries. This is what the plotting
+  # package replays, so no figure needs a bespoke exporter.
+  CAPTURE_FIGURE_DATA: true
+
+  # Cap on exported pcolormesh cells (DRT maps are large). Meshes above this are
+  # evenly thinned and the thinning is logged; raise it for the full grid.
+  CAPTURE_MAX_MESH_CELLS: 400000
+
+# ---------------------------------------------------------------------
+# 5. Double-layer capacitance (CV)
+# ---------------------------------------------------------------------
+dlc:
+
+  # The capacitance of every CV set is worked out in one way (edra_dlc_cv.py):
+  # the capacitive current I_cap = |I_a - I_c|/2 is read at one potential from
+  # the last cycle of each scan rate, and I_cap against scan rate is fitted by a
+  # straight line (slope / area = capacitance; R², the uncertainty of the slope
+  # and the intercept are reported, and one fit figure per CV set is saved).
+  #
+  # Which scan rates feed the straight-line fit (values in mV/s).
+  #   null                     -> every rate recorded in the CV files (recommended)
+  #   [10, 20, 30, 40, 50]     -> only these (to drop the fast rates where the CV
+  #                               is no longer purely capacitive). Rates left out
+  #                               are still drawn on figure 802 but do not affect
+  #                               the slope. List rates that were measured.
+  DLC_SCAN_RATES: null
+
+  # Potential (volts) at which the current is read.
+  #   null     -> automatic: chosen as DLC_CV_EVAL_MODE below says
+  #   -0.20    -> this exact potential (a CV set not covering it is left blank)
+  DLC_EVAL_POTENTIAL_V: null
+
+  #
+  # Half-width (mV) of the window around E_eval used to read the branch current.
+  # Larger = more averaging (less noise) but more sensitive to a sloped baseline.
+  DLC_CV_WINDOW_MV: 5.0
+
+  # Minimum samples inside that window to trust a local regression; below this
+  # the current is taken by exact interpolation at E_eval instead.
+  DLC_CV_MIN_PTS: 3
+
+  # Overlay the origin-forced (zero-intercept) fit on each per-loop figure for
+  # comparison with the free-intercept fit.
+  DLC_CV_SHOW_ZERO_INTERCEPT: true
+
+  # How the DLC evaluation potential is chosen when DLC_EVAL_POTENTIAL_V is None.
+  # Pick exactly ONE of these three (keep the quotes):
+  #
+  #   "common_midpoint"  ->  ONE potential for every loop: the midpoint of the
+  #                          voltage window that all loops share. (Loops whose
+  #                          own window doesn't cover it are left blank.)
+  #
+  #   "cycle_midpoint"   ->  each loop is read at the midpoint of ITS OWN window.
+  #                          (If the window walks between loops, so does this.)
+  #
+  #   "non_faradaic"     ->  per loop, automatically find the flat, non-faradaic
+  #                          band (where the fit intercept is smallest) and read
+  #                          there. This REMOVES the faradaic / window drift and
+  #                          is the recommended choice.
+  #
+  # The mode that was used is printed in the run log and written at the top of
+  # 802_CVA_DLC_bookends.txt.
+  DLC_CV_EVAL_MODE: cycle_midpoint
+
+  # Search controls (only used when DLC_CV_EVAL_MODE is "non_faradaic"):
+  # number of candidate potentials scanned
+  DLC_CV_AUTO_GRID_N: 81
+
+  # fraction of the window trimmed at each vertex
+  DLC_CV_AUTO_EDGE_FRAC: 0.12
+
+  # width (mV) over which |intercept| is smoothed
+  DLC_CV_AUTO_BAND_MV: 40.0
+
+# ---------------------------------------------------------------------
+# 6. EIS: Randles fit and Lin-KK
+# ---------------------------------------------------------------------
+eis_randles:
+
+  # These drive edra_eis_randles.py, which fits every GEIS loop to the
+  # Warkentin et al. (ChemSusChem 2023) circuit  R0 ─ [(R1 + W1) ‖ CPE1],
+  # validates each spectrum with a linear Kramers-Kronig (Lin-KK) test, and
+  # reports the Brug effective capacitance. You can usually leave these as-is.
+  #
+  # Lin-KK Voigt-chain density. The paper uses ~6 (RC) elements per frequency
+  # decade (which gives ~23 elements over 5 Hz–40 kHz).
+  EIS_LINKK_POINTS_PER_DECADE: 6.0
+
+  # Add a series inductance to the Lin-KK chain to absorb high-frequency
+  # cabling inductance. True is recommended for real cell data.
+  EIS_LINKK_ADD_INDUCTANCE: false
+
+  # A spectrum "passes" Lin-KK if its relative residual stays below these
+  # (as fractions: 0.01 = 1%). Loosen only if your data is genuinely noisy.
+  EIS_LINKK_RMSE_PASS: 0.01
+
+  EIS_LINKK_MAX_PASS: 0.025
+
+  # Minimum AICc improvement needed to keep the Warburg branch on a given
+  # spectrum. Higher = more conservative (prefers the simpler R0─[R1‖CPE]
+  # circuit). 2.0 is the conventional "substantial support" threshold.
+  EIS_WARBURG_DELTA_AICC: 2.0
+
+# ---------------------------------------------------------------------
+# 7. EIS: DRT and multi-arc ECM
+# ---------------------------------------------------------------------
+drt_ecm:
+
+  # Keep the results of the slow fits (pyDRTtools DRT, Kramers-Kronig scores,
+  # credible bands, peak deconvolution, equivalent-circuit fits) on disk and
+  # reuse them when the same spectrum is fitted again with the same fit
+  # settings, code and library versions. Re-running an experiment after
+  # changing, e.g., a figure option is then much faster. Results are identical
+  # with and without it. The cache is in your user folder, not the project.
+  FIT_CACHE: true
+
+  # Largest size of that cache (MB); the least recently used fits are removed.
+  FIT_CACHE_MAX_MB: 2000
+
+  # Drives edra_eis_drt.py. Use this once your GEIS reaches low frequency
+  # (~0.1 Hz) and a second small arc appears at the tail of the Nyquist plot:
+  # the DRT deconvolves each spectrum into γ(ln τ) without assuming a circuit,
+  # and a multi-R‖CPE ECM (seeded from the DRT peaks) quantifies each arc.
+  #
+  # Tikhonov regularisation strength of the BUILT-IN solver (used when
+  # EIS_DRT_BACKEND in section 8 is "builtin"; pyDRTtools chooses its own, see
+  # EIS_DRT_PYDRT_CV there). Larger = smoother DRT (may hide features);
+  # smaller = sharper but noisier (ripple → spurious peaks). It is
+  # system-dependent: the λ-sweep figure (EIS_DRT_LAMBDA_SCAN below) shows
+  # where the residual stops improving.
+  EIS_DRT_LAMBDA: 0.001
+
+  # BUILT-IN solver: DRT basis points per frequency decade
+  EIS_DRT_PER_DECADE: 10
+
+  # 1st- or 2nd-order derivative regularisation (both codes)
+  EIS_DRT_DERIV_ORDER: 1
+
+  # BUILT-IN solver: τ-grid overhang beyond the measured range
+  EIS_DRT_EXTEND_DECADES: 0.5
+
+  # The λ-sweep figure (901_EIS_DRT_lambda_scan): the DRT of the last spectrum
+  # at each λ of EIS_DRT_LAMBDA_GRID, with the fit residual and the number of
+  # peaks against λ. It is made with the DRT code of the run: under pyDRTtools
+  # every curve is a pyDRTtools fit at that fixed λ and the λ pyDRTtools chose
+  # for the spectrum is marked; under the built-in solver the knee (or the
+  # fixed EIS_DRT_LAMBDA) is marked. Off at every depth of analysis (Quick,
+  # Standard, Detailed): switch it on here when you want the figure.
+  EIS_DRT_LAMBDA_SCAN: false
+
+  # BUILT-IN solver only: choose λ for each spectrum at the "knee" of the
+  # residual. Each spectrum is swept over EIS_DRT_LAMBDA_GRID and the largest
+  # λ whose residual is still within EIS_DRT_LAMBDA_KNEE_TOL of the best is
+  # used: the most smoothing that has not yet started to fit worse. On clean
+  # spectra the residual is nearly flat, so the tolerance is tight (1 %); the
+  # clearer sign of over-smoothing is the number of peaks, which the per-spectrum
+  # λ figure draws alongside.
+  EIS_DRT_LAMBDA_AUTO: true
+
+  # The λ values of the sweep: null -> nine values from 1e-5 to 1e-1; or a list
+  EIS_DRT_LAMBDA_GRID: null
+
+  # BUILT-IN solver only: residual tolerance of the knee (fraction of the best)
+  EIS_DRT_LAMBDA_KNEE_TOL: 0.01
+
+  # BUILT-IN solver only (with EIS_DRT_LAMBDA_AUTO): one 904_EIS_lambda_loopNN
+  # figure per spectrum, from the sweep that chose its λ
+  EIS_DRT_LAMBDA_PER_LOOP_FIG: true
+
+  # DRT peak detection (used for arc counting / ECM seeding):
+  # min peak prominence, fraction of max(γ)
+  EIS_DRT_PEAK_PROMINENCE: 0.01
+
+  # merge peaks closer than this (ripple)
+  EIS_DRT_PEAK_MIN_SEP_DECADES: 0.05
+
+  # ignore peaks carrying < this share of R_pol
+  EIS_DRT_PEAK_MIN_AREA_FRAC: 0.05
+
+  # Number of R‖CPE arcs in the ECM. An integer is recommended (Ranz et al. fix
+  # the circuit from the DRT + physics). 2 = the paper's R_s + R1‖Q1 + R2‖Q2.
+  # "auto" takes the count from each loop's DRT peaks — and now uses exactly the
+  # peaks the DRT panel labels, so the arc count always equals the labelled peak
+  # count (no more 3 arcs on a 4-peak loop). Convenient, but the trend plot can be
+  # ragged when the peak count changes loop to loop.
+  EIS_ECM_N_ARCS: auto
+
+  # cap for "auto" mode and DRT peak labels
+  EIS_ECM_MAX_ARCS: 5
+
+  # (not used by the automatic count)
+  EIS_ECM_AUTO_FMIN_HZ: 0.05
+
+  EIS_ECM_AUTO_FMAX_HZ: 5000.0
+
+  # Force the ECM arc count on specific loops: {loop_number: n_arcs}. Overrides
+  # "auto"/EIS_ECM_N_ARCS for those loops only; every other loop is unaffected.
+  # Use it when the DRT under-counts a weak arc at one current (e.g. a third arc
+  # that is real but barely above the noise because the EIS amplitude was low).
+  # Arcs beyond the detected DRT peaks are seeded at spread frequencies with wide
+  # bounds, so they migrate to whatever structure the fit is missing.
+  # Loop numbers are 1-based and match the "Loop N" figure titles. For an extended
+  # hold the numbering follows the spectra actually passed to the module, so read
+  # the loop -> cycle mapping printed in the run log before pinning a loop.
+  #   {} = no overrides (default)
+  EIS_ECM_ARCS_PER_LOOP: {}
+
+  # example:  EIS_ECM_ARCS_PER_LOOP = {4: 3}   # loop 4 -> exactly 3 arcs
+  #
+  # Include a series inductance jωL in the ECM (cable/contact inductance, which
+  # shows up as the high-frequency points curling above the real axis, Im > 0).
+  # Keep True. Setting False drops the L term AND removes inductive points from
+  # the fit (a no-L model can't represent them). On this data that does NOT help:
+  # late loops have no inductive points so L is already ~0 and nothing changes,
+  # while earlier loops with a real inductive tail fit markedly WORSE without it.
+  # Series inductance jwL in the ECM. The cell + leads carry a fixed ~1 uH
+  # inductance (measured here at 0.98 uH +/- 3% across every current, R^2>0.999).
+  # At low current the arc is large and this tail is a minor perturbation, so a
+  # no-L fit is tighter; at high current the arc collapses (~30x smaller from 10
+  # to 300 mA/cm2) while wL is unchanged, so the tail dominates and MUST be
+  # modelled or the fit is destroyed.
+  #   "auto"  -> enable L per spectrum when |wL|/arc_height >= EIS_ECM_L_AUTO_RATIO
+  #   True/False -> force on/off for every spectrum
+  EIS_ECM_INCLUDE_INDUCTANCE: auto
+
+  EIS_ECM_L_AUTO_RATIO: 5.0
+
+  # Each ECM arc is refined only within +/- this many decades of its (DRT-seeded
+  # or user-supplied) characteristic frequency, so arcs can't collapse onto one
+  # another or run off to the frequency limits. 0.15 keeps them tight to the DRT.
+  EIS_ECM_FCHAR_WINDOW_DECADES: 0.15
+
+  # High-frequency cutoff (Hz). Drop measured points above this before DRT and ECM
+  # fitting, to exclude the measurement-edge inductive/artifact region that inflates
+  # high-frequency RMSE, rails the first arc's CPE exponent to its floor, and can't
+  # be represented by a capacitive model anyway (cf. Qu et al., who restrict to
+  # 28.5k-1k Hz). None = no cutoff (default; nothing changes until you set a value).
+  # For the late inductive loops, start around 15000-20000 and check that the
+  # 7-8 kHz arc's R is stable when you nudge the cutoff (if it moves a lot, that arc
+  # was being defined by edge points and should be reported cautiously).
+  EIS_ECM_FMAX_HZ: null
+
+  # Exclude the high-frequency INDUCTIVE branch from the ECM fit only (the points
+  # are still measured, still plotted, and still used by the DRT and R_pol). A
+  # single series jwL is a straight line in the complex plane while the real tail
+  # curves, so if those points are left in the fit the optimiser abuses the
+  # highest-frequency R||CPE as a sponge for them: that arc rails to n ~ 0.4 (a
+  # 45-degree line, not a semicircle), its f_char drifts off its DRT peak, the arc
+  # markers pile up, and the fitted curve visibly detaches from the measured arc.
+  #   "auto"  -> drop the trailing inductive run at the high-frequency end
+  #   15000.0 -> drop everything above this frequency (Hz)
+  #   None    -> keep every point (old behaviour)
+  # NOTE: this only takes effect when EIS_ECM_INCLUDE_INDUCTANCE = True. With the
+  # inductance term OFF (the setting above), inductive points are already dropped
+  # from the fit, so this knob is a no-op. Unlike EIS_ECM_FMAX_HZ, it never trims
+  # the DRT input, so R_pol is unaffected.
+  EIS_ECM_FIT_EXCLUDE_INDUCTIVE: auto
+
+  # Optional: fix the arc characteristic frequencies yourself (e.g. read off your
+  # own EC-Lab Z-fit, or off the DRT peak panel). A list such as
+  #   EIS_ECM_FCHAR_HZ = [12000, 900, 113, 0.2]
+  # overrides the DRT seeding, sets the arc count, and — because every loop then
+  # uses the same frequencies — gives clean, comparable per-arc trends. Leave as
+  # None to seed from each loop's own DRT peaks.
+  EIS_ECM_FCHAR_HZ: null
+
+# ---------------------------------------------------------------------
+# 8. EIS: pyDRTtools engine
+# ---------------------------------------------------------------------
+pydrt:
+
+  # The DRT is made either by the Ciucci group's pyDRTtools (Wan 2015; Maradesa
+  # 2023; Wang 2025) or by the built-in Tikhonov solver. The code chosen here
+  # makes EVERY DRT of a run: the per-spectrum figures and maps, the λ sweep
+  # (64), the DRT from the real and from the imaginary part (81), the
+  # three-electrode check and the supplementary figures. "pydrttools" (λ chosen
+  # by its own cross-validation, e.g. GCV) also adds Kramers-Kronig scores,
+  # Bayesian credible bands and a peak deconvolution. The one figure that
+  # shows both codes is the comparison 954/955, which exists to compare them
+  # (EIS_DRT_PYDRT_COMPARE_LOOPS: "off" leaves it out).
+  #   Requires:  pip install pyDRTtools cvxopt      (PyQt5 is NOT needed — headless)
+  # "pydrttools" or "builtin"
+  EIS_DRT_BACKEND: pydrttools
+
+  # -- core pyDRTtools DRT options (used when backend = "pydrttools") --
+  # lambda selection: GCV / mGCV / rGCV / LC / re-im / kf / custom
+  EIS_DRT_PYDRT_CV: GCV
+
+  # lambda value when CV = "custom"; otherwise the value the search starts from
+  EIS_DRT_PYDRT_REG_PARAM: 0.001
+
+  # How the CV score (GCV, ...) is minimised to choose lambda:
+  #   "pydrttools" — the optimiser of pyDRTtools itself, as in its own program.
+  #                  It often stops at the starting value above (0.001) when the
+  #                  impedance is a few ohm; the run log says for how many spectra.
+  #   "exact"      — search the whole range 1e-7 .. 1 for the true minimum of the
+  #                  same score. Usually a smaller lambda: sharper, more peaks.
+  EIS_DRT_PYDRT_LAMBDA_SEARCH: pydrttools
+
+  # radial basis function for discretisation
+  EIS_DRT_PYDRT_RBF: Gaussian
+
+  # or "Shape Factor"
+  EIS_DRT_PYDRT_SHAPE_CONTROL: FWHM Coefficient
+
+  # RBF shape magnitude
+  EIS_DRT_PYDRT_SHAPE_COEFF: 0.5
+
+  # How to treat the inductive (Im > 0) tail:
+  #   "discard" — drop Im>0 points, no L term  (matches the built-in solver; fair compare)
+  #   "without" — keep all points, no L term
+  #   "fit"     — keep all points and model jwL
+  EIS_DRT_PYDRT_INDUCT: discard
+
+  # -- builtin-vs-pyDRTtools comparison figures (954/955) --
+  # Which loops get a per-loop gamma overlay: "all" / "representative" / "first" /
+  # "last" / a list of loop numbers e.g. [1, 8, 20]. The R_inf/R_pol agreement
+  # scatter (954) always spans whatever loops are chosen here.
+  EIS_DRT_PYDRT_COMPARE_LOOPS: last
+
+  # -- Kramers-Kronig / Bayesian-Hilbert quality scores (figure 905 + table) --
+  # Cheap (~0.3 s/loop) and the main tool for flagging late, non-stationary loops,
+  # so this defaults to ALL loops. Same loop-selector grammar as above.
+  EIS_DRT_PYDRT_KK_LOOPS: all
+
+  # Monte-Carlo samples for the score distances
+  EIS_DRT_PYDRT_KK_NMC: 2000
+
+  # bounded retries for the Hilbert fit (never hangs)
+  EIS_DRT_PYDRT_KK_MAX_TRIES: 30
+
+  # guidance line drawn on figure 905 (not a hard cutoff)
+  EIS_DRT_PYDRT_KK_PASS_PCT: 80
+
+  # -- Bayesian credible bands (figure 902) --
+  # SLOW: pyDRTtools' Hamiltonian-MC sampler is ~1-2 min/loop and scales with the
+  # number of frequencies. NMC must be >= 1000. Off at every depth of analysis
+  # (Quick, Standard, Detailed): name the spectra here when you want the bands
+  # (representative = the first, middle and last one). "off" to skip entirely
+  EIS_DRT_PYDRT_CREDIBLE_LOOPS: 'off'
+
+  EIS_DRT_PYDRT_CREDIBLE_NMC: 1000
+
+  # -- Bayesian credible bands on the EXTENDED-HOLD cycles (table 602) --
+  # Adds gamma_lo / gamma_hi / gamma_mean columns to 602_EIS_DRT_spectra_hold*, so
+  # each hold-cycle DRT carries its 99% credible interval. Same loop-selector
+  # grammar; indices count the HOLD CYCLES of the window, not all GEIS loops.
+  # SLOW (HMC, ~1-2 min per cycle) -- "representative" gives first/middle/last.
+  EIS_DRT_PYDRT_CREDIBLE_HOLD_LOOPS: 'off'
+
+  # -- peak deconvolution cross-check (figure 903) --
+  # ~3 s/loop; defaults to a subset. N_PEAKS is the number of Gaussians fit.
+  # "off" to skip entirely
+  EIS_DRT_PYDRT_PEAK_LOOPS: 'off'
+
+  EIS_DRT_PYDRT_PEAK_NPEAKS: 4
+
+  # "separate" or "combine"
+  EIS_DRT_PYDRT_PEAK_METHOD: separate
+
+# ---------------------------------------------------------------------
+# 9. EIS: unit of the resistances
+# ---------------------------------------------------------------------
+process_labels:
+
+  # Report area-specific resistance (R x electrode area, Ω·cm²) alongside raw Ω,
+  # using ELECTRODE_AREA_CM2 from Section 1. Matches the DRT literature convention.
+  #
+  # No peak or arc is given the name of a process: a peak is described by its
+  # frequency, and the frequency windows the resistances are read in are
+  # OSC_FIXED_BANDS in section 11. What each window means in a cell is for the
+  # researcher to decide.
+  EIS_REPORT_ASR: true
+
+# ---------------------------------------------------------------------
+# 10. Holds, spectra and series
+# ---------------------------------------------------------------------
+geis_ramp:
+
+  # ---- HOLDS ----
+  # A hold (a step at a set current or potential) shorter than this (s) is
+  # not counted as a hold.
+  HOLD_MIN_S: 30.0
+
+  # Initial transient left out of the average of each hold (s; at most half
+  # the hold).
+  HOLD_TRANSIENT_S: 30.0
+
+  # A hold or spectrum the method sets at the open-circuit potential (0 V vs
+  # Eoc) is at rest. Any other one with |j| below this (mA/cm2) is taken as
+  # measured at rest too, not under load.
+  REST_J_MA_CM2: 0.05
+
+  # ---- LINEAR SWEEPS (LSV) ----
+  # Potentials are read where |j| reaches these values (mA/cm2).
+  LSV_ONSET_J_MA_CM2: [1.0, 10.0]
+
+  # Tafel fit of a sweep (half-cell): the linear range is searched within this
+  # |j| window (mA/cm2)
+  TAFEL_J_RANGE_MA_CM2: [0.05, 20.0]
+
+  # ...and must span at least this many decades of current.
+  TAFEL_MIN_DECADES: 0.5
+
+  # ---- IMPEDANCE SPECTRA ----
+  # Which spectra get the per-spectrum fits (circuit, DRT): "load" (those
+  # measured under current, the default), "rest" (those at open circuit) or
+  # "all".
+  SERIES_SPECTRA: load
+
+  # Drop isolated bad-frequency points (mains pickup, a one-frequency contact
+  # glitch) that sit far off the smooth arc and distort the ECM/CPE fit and DRT.
+  # Cleaning happens once, before HFR, fitting, DRT and the Nyquist plots.
+  # False = leave every spectrum untouched (default)
+  EIS_REMOVE_OUTLIERS: false
+
+  # robust-MAD threshold; LOWER removes more,
+  EIS_OUTLIER_K: 10
+
+  # raise to 8-10 to only ever drop clear spikes
+  #
+  # ---- SERIES (the same level measured again and again over time) ----
+  # A series can contain hundreds of repeated spectra. Every one of them is
+  # always analysed for the trend figures (553/554). The two knobs below are
+  # INDEPENDENT and control two different figure families:
+  #
+  # (A) HOLD_DRT_SELECT — which cycles get their own single-spectrum DRT/ECM
+  #     figure (651_EIS_DRT_loopNN). Choose ONE form:
+  #         "all"                   -> every cycle (heaviest: one figure each)
+  #         [0, 1, 2, 6, 12, 24]    -> the cycle nearest each of these ELAPSED-HOUR
+  #                                    marks — gives exactly that many figures, at
+  #                                    known times (the clear, recommended way)
+  #         10                      -> every 10th cycle
+  #     The staircase (first cycle at each current) is always included. Each
+  #     figure's title and the run log show the elapsed time, so they stay
+  #     traceable. This supersedes the two compatibility knobs beneath it.
+  HOLD_DRT_SELECT: all
+
+  # examples — comment out the line above and uncomment one of these instead:
+  # HOLD_DRT_SELECT = [0, 1, 2, 6, 12, 24, 48]   # nearest cycle to each hour mark
+  # HOLD_DRT_SELECT = 10                          # every 10th cycle
+  #
+  #     Compatibility knobs, used ONLY when HOLD_DRT_SELECT above is None:
+  # every Nth hold cycle
+  HOLD_DRT_STRIDE: 10
+
+  # one figure every N hours (None = off)
+  HOLD_DRT_PERIOD_H: null
+
+  # (B) HOLD_WINDOW_H — the length (h) of a window of time in the figures of a
+  #     series. Each window is one row: the Nyquist plots of every spectrum in it
+  #     with their fits, their DRT, and the voltage with the FE, coloured by time.
+  #     703_oscillation_cycleNN shows the windows around each oscillation cycle
+  #     (two before the peak, the one with the peak, one after);
+  #     752_hold_evolution_... shows the whole series, four windows to a page.
+  #     The windows lie on one grid from the start of the series. None = off.
+  HOLD_WINDOW_H: 1.5
+
+  # CPE-Randles fit acceptance (trend figures 505/506). Optional; these match the
+  # built-in defaults, so include them only if you want to retune from here.
+  CPE_RMSE_MAX: 0.15
+
+  CPE_RCT_SPAN_MULT: 10.0
+
+  CPE_ALPHA_MAX: 0.999
+
+  ARC_EDGE_DECADES: 0.5
+
+# ---------------------------------------------------------------------
+# 11. Oscillation analysis
+# ---------------------------------------------------------------------
+oscillation:
+
+  # Links the selectivity oscillation in the GC/FE record to the impedance
+  # evolution in the DRT. Produces:
+  #   701_oscillation_overview   FE + window resistances + DRT map + R_inf, one axis
+  #   602_DRT_map                the time-frequency map, large, unmeasured = grey
+  #   702_DRT_peak_shift         DRT before, at and after the peak of each cycle,
+  #                             and what the peak changed in each frequency window
+  #   703_oscillation_cycleNN    Nyquist plots with fits, DRT, voltage and FE in
+  #                             the windows of time around each cycle
+  #   701_oscillation_summary.txt / 701_oscillation_bands.csv / 77_..._table.txt
+  OSC_ANALYSIS: true
+
+  # Band edges. None = find them from the MINIMA of this run's own mean DRT, which
+  # is the right default because different cells resolve different peaks and an
+  # edge sitting on a peak flank makes the band integral track peak POSITION
+  # instead of peak SIZE. To pin them, give a list of (f_lo, f_hi, "label"):
+  #   OSC_BANDS = [(0.12, 2, "0.12-2 Hz"), (2, 40, "2-40 Hz"), (40, 300, "40-300 Hz")]
+  # A window without a label is named by its frequencies.
+  OSC_BANDS: null
+
+  # The frequency windows every figure and table reads the resistances in. A
+  # window is named by its frequencies and is not given the name of a process:
+  # what it means in a cell is for the researcher to decide. If you want a line
+  # of your own under each bar of the video, add  role: "your text"  to a window;
+  # it is shown nowhere else.
+  OSC_FIXED_BANDS:
+    - {f_min_hz: 0.1, f_max_hz: 2.0, label: 0.1-2 Hz, color: '#c5b085', linestyle: '-'}
+    - {f_min_hz: 2.0, f_max_hz: 20.0, label: 2-20 Hz, color: '#8b6914', linestyle: '-'}
+    - {f_min_hz: 20.0, f_max_hz: 250.0, label: 20-250 Hz, color: '#7fb2b2', linestyle: '-'}
+    - {f_min_hz: 250.0, f_max_hz: null, label: '>=250 Hz', color: '#006d68', linestyle: '-'}
+
+  # -- start-up transient / analysis window --
+  # The first spectra of a hold are often taken while the cell is still settling,
+  # and their gamma can be several times anything that follows. Left in, they set
+  # the colour scale of every DRT map and the y-limit of the animation, so the
+  # rest of the run renders flat black. These trim the window BEFORE bands,
+  # cycles, figures and the animation are built, so every output is consistent.
+  # The log prints a suggested OSC_START_H when it detects a dominating transient.
+  # drop this many spectra from the start
+  OSC_SKIP_LOOPS: 0
+
+  # or drop everything before this elapsed time (h)
+  OSC_START_H: null
+
+  # and everything after this one
+  OSC_END_H: null
+
+  # Upper colour limit of the DRT maps, as a percentile of gamma. Lower it (98,
+  # 95) when a transient survives the trim and still washes the map out. Values
+  # above the limit are CLIPPED, not removed -- say so in the caption if you
+  # publish the figure.
+  OSC_CMAP_PERCENTILE: 99.0
+
+  # On a SHORT run a plain percentile is not robust: with 41 spectra a
+  # 3-spectrum start-up transient is ~7 % of all values, so even the 99th
+  # percentile lands inside it and every later spectrum renders black. With
+  # OSC_CMAP_ROBUST the ceiling is computed from the data after the leading
+  # OSC_CMAP_HEAD_FRAC of the record, while the map still DISPLAYS every
+  # spectrum -- nothing is hidden, the transient is simply clipped. Set to False
+  # for a plain percentile over everything.
+  OSC_CMAP_ROBUST: true
+
+  # The transient is DETECTED, not assumed: each spectrum's peak gamma is compared
+  # against the median peak of the back half, and the leading run exceeding it by
+  # HEAD_FACTOR is treated as start-up. HEAD_MAX_FRAC caps how much of the record
+  # can ever be called transient, so a cell that genuinely decays cannot have most
+  # of its run excluded from the scaling.
+  OSC_CMAP_HEAD_FACTOR: 1.8
+
+  OSC_CMAP_HEAD_MAX_FRAC: 0.35
+
+  # cap when auto-detecting
+  OSC_MAX_BANDS: 5
+
+  # Cycle detection on the FE_H2 trace. Peaks are found on the DETRENDED signal,
+  # since the H2 baseline usually drifts upward over a long hold.
+  # None = 0.15 x std(FE_H2), floor 0.5 pp
+  OSC_FE_PROMINENCE: null
+
+  # "before"/"after" sampled +-this from the peak
+  OSC_PHASE_OFFSET_H: 0.6
+
+  # A peak of the FE of H2 is an oscillation cycle when the FE rises by at least
+  # this many percentage points from the point before AND comes back by at least
+  # as much at the point after, and when the load was not interrupted around it
+  # (voltammograms, a sweep, a rest of a minute or more, another level: read
+  # from the procedure, with QC_SETTLE_MIN after it). The other peaks are kept
+  # as controls and listed with the reason in 701_oscillation_summary.txt: a
+  # start-up transient or the bump after an interruption looks like an
+  # oscillation to a peak finder, and showing it as a control is more convincing
+  # than dropping it.
+  OSC_MIN_AMPLITUDE_PCT: 1.0
+
+  # The windows of time around each cycle (703_oscillation_cycleNN) and of the
+  # whole series (752_hold_evolution_...) are HOLD_WINDOW_H hours long (section 10).
+
+# ---------------------------------------------------------------------
+# 12. Animation (video)
+# ---------------------------------------------------------------------
+animation:
+
+  # -- animation (SI video / conference talks) --
+  # The DRT video: plays the DRT spectrum back as a morphing curve beside the
+  # selectivity, potential and resistance traces, with a playhead linking them.
+  # Writes .mp4 when ffmpeg is installed, otherwise .gif. Off by default: it
+  # draws one frame per spectrum and adds minutes to a run. Nothing that matters
+  # should live only in the video: a reader may never press play.
+  OSC_ANIMATION: false
+
+  # The video of the MEASURED impedance spectra: one frame per spectrum in the
+  # order they were taken (Nyquist plot with the spectra before it fading out,
+  # the same spectrum against frequency, and the Faradaic efficiency and the
+  # potential over time with a marker). Nothing is fitted. Made for every
+  # procedure that has two or more spectra. Off by default; takes about a
+  # second per ten spectra. It uses the frame rate, size and ffmpeg of the DRT
+  # video (OSC_ANIM_FPS, OSC_ANIM_RESOLUTION, OSC_FFMPEG_PATH).
+  EIS_ANIMATION: false
+
+  # How many earlier spectra stay visible behind the present one, in grey.
+  EIS_ANIM_TRAIL: 8
+
+  OSC_ANIM_FPS: 8
+
+  # spectra are subsampled to stay under this
+  OSC_ANIM_MAX_FRAMES: 400
+
+  # Output frame size. Named preset ("720p", "1080p", "1440p", "4k") or an
+  # explicit (width, height) in pixels. Dimensions are forced even because H.264
+  # will not encode odd ones on some ffmpeg builds.
+  OSC_ANIM_RESOLUTION: 1080p
+
+  # Type size RELATIVE to the frame. Raising resolution alone makes text bigger in
+  # pixels but keeps it the same size relative to the figure, so a cramped layout
+  # stays cramped -- this is the knob that actually makes it readable. 1.25 = the
+  # designed size of the deck style (and the old default); 1.1 = a little smaller,
+  # 1.4 = a little larger. The deck layout is fixed, so stay within about +-15 %.
+  OSC_ANIM_FONT_SCALE: 1.25
+
+  # ---- look of the animation (figure 753) ----
+  # "deck"    the presentation / manuscript look: Resolve -> Integrate -> Track
+  #           panels, Lato, fixed-window band colours, Ω cm², R/R0 traces
+  # "classic" the original white matplotlib grid in raw Ω
+  OSC_ANIM_STYLE: deck
+
+  # "dark"  = the conference deck (#18202B background, deck band colours)
+  # "light" = white background with the manuscript palette (PUBLICATION_COLORS)
+  OSC_ANIM_THEME: light
+
+  # Title across the top; None for no title (e.g. when a slide already has one).
+  OSC_ANIM_TITLE: Tracking resistances with operando DRT
+
+  # Footnote along the bottom; None = the default note on R0 and R_total, "" = none.
+  OSC_ANIM_FOOTNOTE: null
+
+  # Lato is the deck/paper typeface. If it is installed but not found (common for
+  # per-user Windows installs), point this at the folder holding Lato-*.ttf.
+  # Without Lato the video uses Segoe UI / Arial and says so in the log.
+  OSC_ANIM_FONT: Lato
+
+  OSC_ANIM_FONT_DIR: null
+
+  # In-between frames per spectrum. The DRT curve, bars and traces are
+  # interpolated, so the curve morphs instead of jumping. OSC_ANIM_FPS still means
+  # spectra per second; the video runs at OSC_ANIM_FPS x OSC_ANIM_SUBFRAMES fps.
+  # 1 = old behaviour (one frame per spectrum).
+  OSC_ANIM_SUBFRAMES: 3
+
+  # Last hour shown: a series longer than this stops here in the video, and
+  # the time axis of the Track card ends here. null = the whole series (the
+  # time axis then ends with the data). A series shorter than this number is
+  # shown whole. Only the video is affected; the figures 701 to 752 still use
+  # OSC_START_H / OSC_END_H.
+  OSC_ANIM_T_MAX_H: null
+
+  # Slow motion around each oscillation: playback slows smoothly on the approach,
+  # is SLOW_FACTOR x slower at each H2 peak, and is back to normal speed about
+  # SLOW_WINDOW_H hours either side. 1.0 = constant speed.
+  OSC_ANIM_SLOW_FACTOR: 8
+
+  OSC_ANIM_SLOW_WINDOW_H: 1.5
+
+  # Seconds to hold the first and last frame (time to talk over them).
+  OSC_ANIM_HOLD_START_S: 1.0
+
+  OSC_ANIM_HOLD_END_S: 3.0
+
+  # Reference state, in hours from the start of the analysed window: the dashed
+  # spectrum, the dashed "starting level" on each bar, and R0 in the R/R0 traces
+  # are all the mean over this stretch (the manuscript uses the first 3.5 h).
+  OSC_ANIM_NORM_H: 3.5
+
+  # Area-normalise gamma and R (Ω cm², as in the paper). None = follow
+  # EIS_REPORT_ASR; uses ELECTRODE_AREA_CM2.
+  OSC_ANIM_AREA_NORMALISE: null
+
+  # H.264 quality (lower = better, larger file). 18 is visually lossless for slides.
+  OSC_ANIM_CRF: 18
+
+  # Explicit path to ffmpeg.exe. Leave as None if `conda install -n co2rr -c
+  # conda-forge ffmpeg` put it somewhere matplotlib already finds. Set it when the
+  # log still says "ffmpeg not found" after installing -- that happens when Spyder
+  # was launched from a different environment, so the co2rr env's Library\bin is
+  # not on PATH even though ffmpeg is installed. Typical location:
+  #   r"C:\Users\<you>\AppData\Local\miniconda3\envs\co2rr\Library\bin\ffmpeg.exe"
+  OSC_FFMPEG_PATH: null
+
+# ---------------------------------------------------------------------
+# 13. Three-electrode analysis
+# ---------------------------------------------------------------------
+three_electrode:
+
+  # Detected automatically from the data: EC-Lab writes <Ece>, Re(Zce) and
+  # Re(Zwe-ce) whenever a reference is wired. Nothing to switch on for the
+  # whole-cell split (figures 406 and 508).
+  #
+  # THREE_ELECTRODE_DRT additionally re-runs the DRT and oscillation analysis for
+  # each electrode into electrode_we/ and electrode_ce/ sub-folders. This is what
+  # turns "the cell oscillates" into "the cathode side oscillates". It costs one
+  # extra pipeline run per electrode.
+  THREE_ELECTRODE_DRT: true
+
+  # "we" = cathode side, "ce" = anode side, "full" = the whole cell (WE-CE).
+  # Including "full" costs one more pipeline pass but gives the per-loop DRT/ECM
+  # figures for the cell alongside the two halves, so the three can be compared
+  # directly at the same loop index.
+  # "we" is DELIBERATELY ABSENT: in a three-electrode measurement EC-Lab's
+  # Re(Z)/<Ewe> columns ARE the working electrode, so the main pipeline has
+  # already analysed it -- adding "we" here recomputes the same spectra into a
+  # second folder. Add it back only if you want the WE results isolated.
+  THREE_ELECTRODE_WHICH: [ce, full]
+
+  # Frequency window for the electrode spectra. The CE spectrum from a strip can
+  # show NEGATIVE Re(Z) at high frequency -- unphysical for a passive element, a
+  # reference-electrode coupling artefact, and poison for a DRT inversion. Those
+  # points are always dropped; set FMAX to also cut the region they came from.
+  # Raise FMIN only if a sweep did not settle at its low end.
+  # e.g. 5000.0
+  THREE_ELECTRODE_FMAX_HZ: null
+
+  THREE_ELECTRODE_FMIN_HZ: null
+
+  # Which operating current the electrode spectra are taken from. A reference
+  # strip writes CE columns for EVERY technique, so without this the PEIS at OCV,
+  # each rung of the current ramp and the extended hold are pooled into one list.
+  # Those are different operating points, not a time series -- a near-OCV spectrum
+  # can be 100x a hold spectrum, which sets the colour scale of every map and
+  # makes the hold render flat, and an oscillation analysis over the pooled set
+  # compares currents rather than tracking time.
+  #   "hold" = the current with the most cycles (the extended hold)
+  #   "max"  = the highest current;  a number = that current in mA
+  #   None   = no filtering
+  THREE_ELECTRODE_CURRENT: hold
+
+  # How many per-loop DRT/ECM panels (figure 651) to draw for EACH electrode.
+  # One per loop per electrode multiplies fast -- a 148-cycle hold across three
+  # electrodes is ~450 files -- so this defaults to a small evenly-spaced sample.
+  # Accepts: an int (that many, evenly spaced), "all", "representative"
+  # (first/middle/last), "first", "last", "none", or a list of 1-based loops.
+  # "all" = one per-loop DRT/ECM panel for every cycle of each electrode. With
+  # "we" dropped above this is two folders rather than three, so the file count
+  # is manageable; set an int to cap it if a long hold becomes unwieldy.
+  THREE_ELECTRODE_SPECTRUM_FIGURES: all
+
+# ---------------------------------------------------------------------
+# 14. Electrode export
+# ---------------------------------------------------------------------
+export:
+
+  # ---- (1) raw voltage / current -----------------------------------------
+  # Nothing to configure: the raw export always uses ELECTRODE_AREA_CM2 for j.
+  #
+  # ---- (2) DRT from the real / imaginary parts ---------------------------
+  # invert every spectrum three ways
+  EXPORT_DRT_RE_IM: true
+
+  # The DRT of this check is made with the DRT code of the run (EIS_DRT_BACKEND):
+  # pyDRTtools inverts the real part, the imaginary part and both, each with
+  # its own λ selection; the built-in solver does the same with EIS_DRT_LAMBDA.
+  #
+  # BUILT-IN solver only (pyDRTtools sets its own grid):
+  # Grid overhang beyond the measured frequency window, in decades.
+  # NOTE this deliberately does NOT inherit EIS_DRT_EXTEND_DECADES (0.5).
+  # On the 260811 dataset that setting placed ~33 % of R_pol at time constants
+  # no data constrains; at 0 the out-of-band share drops to ~4 %.
+  EXPORT_DRT_EXTEND_DECADES: 0.0
+
+  # Drop points with Im(Z) > 0 before inverting.  A DRT has only capacitive
+  # basis functions, so asked to fit an inductive tail it puts a spike at the
+  # fastest tau on the grid and that spike carries a large share of R_pol.
+  # Setting this False reproduces the artefact -- useful only to see it.
+  EXPORT_DRT_EXCLUDE_INDUCTIVE: true
+
+  # Which operating point feeds the DRT map.
+  #   None / "all"  every cycle in every file (the ramp rungs AND the hold)
+  #   "hold"        the current with the most cycles -- the extended hold
+  #   "max"         the highest current
+  #   a number      that current, in mA
+  # For a ramp + hold file set, "hold" is almost always what you want: pooling
+  # rungs makes the map compare currents rather than track time.
+  EXPORT_DRT_CURRENT: hold
+
+  # ---- (3) per-electrode EIS / voltage / current -------------------------
+  EXPORT_ELECTRODES: [we, ce, full]
+
+  # ---- (4) tables of the circuit fit (601_ECM_fit_...) --------------------
+  # Which spectra are listed: "all", "none", "first", "last", "representative"
+  # (first/middle/last), an integer (that many, evenly spaced), or a list of
+  # 1-based loop numbers. The figure of a spectrum is 651_EIS_DRT_loopNN.
+  EXPORT_ECM_LOOPS: representative
+
+  #
+  # ---- (5) three-electrode panel figure ----------------------------------
+  # "current" or "file"
+  EXPORT_PANEL_GROUP_BY: current
+
+  # fractional tolerance for clustering.
+  EXPORT_PANEL_CURRENT_TOL: 0.05
+
+  # Rounding instead of clustering splits
+  # one 48 h hold into "502 mA" and
+  # "503 mA" as two conditions.
+  #
+  # ---- shared -------------------------------------------------------------
+  # plot and export ASR (Ohm cm2) as well as Ohm
+  EXPORT_AREA_NORMALISE: true
+
+  # Write the export files of the impedance analysis: the raw voltage and
+  # current series (80), the tables of every spectrum (85), the circuit-fit
+  # panels (83) and, with a reference electrode, the panels of each electrode (84).
+  ELECTRODE_EXPORT: true
+
+  # ---- (1b) raw V-I time series as plain text ----------------------------
+  # Which points go into 452_raw_VI_timeseries.txt:
+  #   "hold"  the constant-current segments only -- the chronopotentiometry.
+  #           This is what belongs on an E-vs-t plot.
+  #   "sweep" the points recorded during the EIS perturbation.
+  #   "both"  everything, with a segment_id column (0 = hold, 1 = sweep).
+  # Keep these separate: a sweep point's current is the DC level plus the AC
+  # perturbation, so pooling them puts periodic excursions on the voltage trace
+  # that look like cell instability and are not.
+  EXPORT_VI_TEXT_SEGMENT: hold
+
+  # also write one file per source .mpt
+  EXPORT_VI_TEXT_PER_FILE: true
+
+  # int to evenly decimate for plotting
+  EXPORT_VI_TEXT_MAX_ROWS: null
+
+  # ---- (6) loop-series impedance + fit, per electrode channel -------------
+  EXPORT_EIS_LOOPS: true
+
+  # "all", "representative", int, or a list
+  EXPORT_EIS_LOOPS_SELECT: all
+
+  # None/"all", "hold", "max", or a number
+  EXPORT_EIS_LOOPS_CURRENT: null
+
+  # Which ECM fitter feeds 501_EIS_loops_*.
+  #   "pipeline"  edra_eis_drt.analyse_loops -- authoritative, matches the 604
+  #               tables, but ~1.2 s per loop (~8 min for a 405-loop hold)
+  #   "local"     this module's DRT-seeded fit_ecm -- ~0.10 s per loop, and on
+  #               the 260811 data a slightly lower residual, but a different
+  #               optimiser, so it can differ from the tables in the last digit
+  #   "auto"      pipeline while cheap, local beyond EXPORT_EIS_LOOPS_PIPELINE_MAX
+  # Whichever ran is written into the header of every file produced.
+  EXPORT_EIS_LOOPS_FITTER: auto
+
+  EXPORT_EIS_LOOPS_PIPELINE_MAX: 60
+
+# ---------------------------------------------------------------------
+# 15. Half-cell
+# ---------------------------------------------------------------------
+halfcell:
+
+  # Used when the cell is a half-cell (CELL in section 2: "half", or "auto"
+  # and the load is set by potential only).
+  # Electrode area of the half-cell GDE in cm2; null = use ELECTRODE_AREA_CM2.
+  HALFCELL_AREA_CM2: null
+
+  # Reference electrode the potentials were measured against. One of:
+  #   Ag/AgCl_sat, Ag/AgCl_3.5M, Ag/AgCl_3M, Ag/AgCl_1M, SCE, Hg/HgO_1M,
+  #   Hg/HgO_0.1M, MSE, SHE, RHE   (RHE = data already on the RHE scale)
+  HALFCELL_REF_ELECTRODE: Ag/AgCl_3M
+
+  # Your own calibrated reference potential in V vs SHE (better than the table
+  # value if you measured it against an RHE). null = use the table.
+  HALFCELL_REF_POTENTIAL_V: null
+
+  # Bulk pH of the catholyte, for the RHE conversion
+  #   E_RHE = E_ref + E0_ref(SHE) + 0.0591 (T/298.15) pH
+  HALFCELL_PH: 7.0
+
+  # Scale the potentials are reported on: RHE, SHE, or ref (as measured).
+  HALFCELL_POTENTIAL_SCALE: RHE
+
+  # Where the uncompensated resistance Ru comes from: "nearest" (HFR of the
+  # PEIS closest in time), "median" (one value for the run) or a number in ohm.
+  HALFCELL_RU_SOURCE: nearest
+
+  # Fraction of Ru that EC-Lab already compensated live (ZIR/MIR), 0-1.
+  HALFCELL_IR_APPLIED_FRACTION: 0.0
+
+  # Fraction of the remaining iR drop corrected here, 0-1 (0 = no correction).
+  HALFCELL_IR_CORRECT_FRACTION: 1.0
+
+  # Also write the half-cell workbook (HalfCell_workbook.xlsx): every input
+  # pasted in and every result as a live Excel formula you can edit.
+  HALFCELL_WORKBOOK: true

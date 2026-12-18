@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Analysis output (every run writes a new folder here)
+results/
+figures/
+figures_ramp/
+
+# Editors / OS
+.spyproject/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.pytest_cache/
+
+# .mpt files the app takes out of zip archives
+.unzipped/
+
+# NOVA text files written out in the EC-Lab layout by the app
+.converted_for_analysis/
+
+# CSV copies of the potentiostat files (Data page, "Potentiostat files as CSV")
+EC_csv/

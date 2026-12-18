@@ -1,0 +1,89 @@
+==============================================================================
+  OSCILLATION ANALYSIS  —  selectivity vs DRT
+==============================================================================
+  spectra: 198   span: 0.33 - 73.88 h   cadence: 22.1 min
+  lambda: median 0.001, spread x1.00   (stable: peak heights are comparable across the run)
+
+  FREQUENCY WINDOWS  (resistance = the DRT summed over the window; no window is
+  given the name of a process: which process sits where is for the reader to decide)
+         window             range (Hz)                tau (s)     mean R  % R_pol
+       0.1-2 Hz                0.1 - 2          0.0796 - 1.59    0.1373Ω      23%
+        2-20 Hz                 2 - 20       0.00796 - 0.0796    0.1828Ω      31%
+      20-250 Hz               20 - 250     0.000637 - 0.00796    0.2029Ω      34%
+       >=250 Hz         250 - 3.16e+03    5.03e-05 - 0.000637    0.0746Ω      12%
+
+  CYCLES  (a peak of the FE of H2 that rises and comes back, under uninterrupted load)
+    cycle   t_peak/h  FE_H2 peak  amplitude    rise  return
+        1      14.65       11.2%       5.4     6.1     4.6
+        2      23.13       24.8%      15.5    16.9    14.1
+        3      35.22       37.4%      19.9    16.7    23.2
+        4      59.97       46.0%      19.2    14.0    24.5
+   mean period between cycles: 15.10 h   (the intervals run from 8.48 to 24.75 h)
+   amplitude trend: +4.59 percentage points per cycle
+  PEAKS NOT COUNTED  (kept as controls)
+     t_peak/h  FE_H2 peak  amplitude    rise  return  why
+        69.49        1.1%      -2.8    -5.9     0.3  smaller than the threshold
+        70.66        1.1%       0.6     0.2     1.0  smaller than the threshold
+        73.56        6.7%       0.9     1.0     0.9  too close to the start or the end of the record
+
+  TOTAL vs COMPOSITION
+   R_tot = R_inf + all windows : mean 0.8622 ohm, varies 6.5 % (sd/mean)
+   0.1-2 Hz                    : mean 0.1373 ohm, varies 40.1 %
+   2-20 Hz                     : mean 0.1828 ohm, varies 17.3 %
+   20-250 Hz                   : mean 0.2029 ohm, varies 9.5 %
+   >=250 Hz                    : mean 0.0746 ohm, varies 21.0 %
+   -> 0.1-2 Hz varies 6.1x more than the total
+
+  PERIODOGRAM  (Lomb-Scargle, because the sampling is not exactly even; the linear
+  trend is removed first, and periods run from two sampling intervals to half the record)
+   FE_H2 strongest period : 22.01 h (+-6.51 h for a record of 74.5 h)
+   peak power 0.115 is ABOVE the 95 % permutation threshold 0.027
+   the peaks counted above are 8.5 to 24.7 h apart: they are not evenly
+   spaced, so no single period describes this series, and the strongest period of
+   the periodogram is not the time between two peaks
+   0.1-2 Hz              : 30.30 h (38 % from the strongest period of the selectivity)
+   2-20 Hz               : 12.49 h (43 % from the strongest period of the selectivity)
+   20-250 Hz             : 21.73 h (1 % from the strongest period of the selectivity)
+   >=250 Hz              : 20.49 h (7 % from the strongest period of the selectivity)
+
+  CORRELATION WITH FE_H2   (positive lag = impedance LEADS selectivity)
+   NOTE: product gas reaches the GC only after the dead volume is swept,
+   so a lead of a few minutes is within the measurement delay.
+         quantity  r at lag 0   best lag  r at best
+       0.1-2 Hz_R      +0.574      +22 min     +0.663
+        2-20 Hz_R      +0.507       +0 min     +0.507
+      20-250 Hz_R      -0.803       +0 min     -0.803
+       >=250 Hz_R      -0.726       +0 min     -0.726
+            R_inf      -0.840       +0 min     -0.840
+
+  POLARISATION RESISTANCE AT EACH CYCLE
+   R_pol = the sum of the frequency windows (the width of the Nyquist arc),
+   against the local baseline (the mean before and after the peak), so that
+   a drifting baseline is not counted as part of the swing.
+    cyc    t/h     base     peak   swing   dR_pol   dR_inf
+      1  14.65   0.5679   0.6111   1.08x      +8%     -11%
+      2  23.13   0.5874   0.6831   1.16x     +16%     -13%
+      3  35.22   0.5989   0.6820   1.14x     +14%     -11%
+      4  59.97   0.6455   0.6762   1.05x      +5%     -10%
+   mean swing x1.11  (largest x1.16 at 23.1 h)
+
+  SLOW CHANGES OVER THE SERIES  (Spearman rho against time)
+   |rho| near 1 = a one-way trend; near 0 = no trend, or the cycles dominate.
+   quantity                    rho     early      late   change    per hour
+   0.1-2 Hz                 +0.584    0.0849    0.1133     +33%  +0.0003866
+   2-20 Hz                  +0.842    0.1321    0.2178     +65%   +0.001165
+   20-250 Hz                +0.139    0.2089    0.2247      +8%  +0.0002156
+   >=250 Hz                 -0.801   0.09885   0.06476     -34%  -0.0004635
+   R_inf                    -0.375    0.2719    0.2659      -2%  -8.194e-05
+   R_tot                    +0.764    0.7983     0.881     +10%   +0.001124
+   (0.1-2 Hz + 2-20 Hz) / (20-250 Hz + >=250 Hz) +0.696    0.7077     1.124     +59%   +0.005664
+   (early and late: the median of the first and of the last 15 % of the series)
+
+  HOW TO READ THE MAP (figure 602)
+   x = when.  y = how fast the process is (high = fast).
+   colour = how much resistance sits at that timescale.
+   horizontal streak  -> a relaxation present the whole time
+   streak moving up/down -> its timescale is changing
+   vertical feature   -> the whole spectrum changes at that time
+   grey               -> outside the measured band: NO DATA, not zero
+==============================================================================

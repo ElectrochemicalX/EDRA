@@ -1,0 +1,47 @@
+# How to cite EDRA. GitHub shows this file as "Cite this repository".
+# The paper is typed once, in edra/credits.py (PAPER); a test keeps this file
+# the same as it, and the version here the same as the version of the app.
+cff-version: 1.2.0
+message: >-
+  If you publish results made with EDRA, please cite the paper that describes
+  its method (the preferred citation below) and give the version of the app.
+type: software
+title: "EDRA: Electrolyser Data and Relaxation-time Analysis"
+version: 2.1.0
+date-released: "2026-12-04"
+license: MIT
+repository-code: "https://github.com/ElectrochemicalX/EDRA"
+url: "https://github.com/ElectrochemicalX/EDRA"
+authors:
+  - family-names: Ibrahim
+    given-names: Mohamed H.
+    affiliation: >-
+      School of Chemical Engineering and ARC Centre of Excellence for Green
+      Electrochemical Transformation of Carbon Dioxide (GETCO2), The University
+      of Queensland
+keywords:
+  - CO2 electrolysis
+  - Faradaic efficiency
+  - electrochemical impedance spectroscopy
+  - distribution of relaxation times
+preferred-citation:
+  type: article
+  status: preprint
+  authors:
+    - family-names: Ibrahim
+      given-names: Mohamed H.
+    - family-names: Clancy
+      given-names: Dominick
+    - family-names: Knibbe
+      given-names: Ruth
+    - family-names: Seger
+      given-names: Brian
+    - family-names: Rufford
+      given-names: Thomas E.
+  title: >-
+    Relaxation-time analysis reveals resistance redistribution during
+    selectivity oscillations in CO2-to-CO electrolysers
+  journal: ChemRxiv
+  year: 2026
+  doi: 10.26434/chemrxiv.15011992/v2
+  url: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15011992/v2"
